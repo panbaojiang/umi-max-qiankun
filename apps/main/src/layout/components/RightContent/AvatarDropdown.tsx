@@ -1,0 +1,133 @@
+import {
+  LogoutOutlined,
+  SettingOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
+import { history, useModel } from '@umijs/max';
+import type { MenuProps } from 'antd';
+import { Spin } from 'antd';
+import React from 'react';
+import { flushSync } from 'react-dom';
+// import { outLogin } from '@/services/ant-design-pro/api';
+import HeaderDropdown from '../HeaderDropdown';
+import './AvatarDropdown.less';
+import { removeCookies, clearLocal, clearSession } from '@witok/core';
+import { TOKEN } from '@/constants';
+
+export type GlobalHeaderRightProps = {
+  menu?: boolean;
+  children?: React.ReactNode;
+};
+
+export const AvatarName = () => {
+  const { initialState } = useModel('@@initialState');
+  const { currentUser } = initialState || {};
+  return <span className='anticon'>{currentUser?.name}</span>;
+};
+
+export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({
+  menu,
+  children,
+}) => {
+  /**
+   * 退出登录，并且将当前的 url 保存
+   */
+  const loginOut = async () => {
+    // await outLogin();
+    try {
+      // 清除所有相关数据
+      clearLocal();
+      clearSession();
+      removeCookies(TOKEN);
+    } catch (error) {
+      console.error('登出时清除数据失败:', error);
+    }
+
+    const { search, pathname } = window.location;
+    const urlParams = new URL(window.location.href).searchParams;
+    const searchParams = new URLSearchParams({
+      redirect: pathname + search,
+    });
+    /** 此方法会跳转到 redirect 参数所在的位置 */
+    const redirect = urlParams.get('redirect');
+    // Note: There may be security issues, please note
+    if (window.location.pathname !== '/login' && !redirect) {
+      history.replace({
+        pathname: '/login',
+        search: searchParams.toString(),
+      });
+    }
+  };
+  const { initialState, setInitialState } = useModel('@@initialState');
+
+  const onMenuClick: MenuProps['onClick'] = event => {
+    const { key } = event;
+    if (key === 'logout') {
+      flushSync(() => {
+        setInitialState(s => ({ ...s, currentUser: undefined }));
+      });
+      loginOut();
+      return;
+    }
+    history.push(`/account/${key}`);
+  };
+
+  const loading = (
+    <span className='action'>
+      <Spin
+        size='default'
+        style={{
+          marginLeft: 8,
+          marginRight: 8,
+        }}
+      />
+    </span>
+  );
+
+  if (!initialState) {
+    return loading;
+  }
+
+  const { currentUser } = initialState;
+
+  if (!currentUser || !currentUser.name) {
+    return loading;
+  }
+
+  const menuItems = [
+    ...(menu
+      ? [
+          {
+            key: 'center',
+            icon: <UserOutlined />,
+            label: '个人中心',
+          },
+          {
+            key: 'settings',
+            icon: <SettingOutlined />,
+            label: '个人设置',
+          },
+          {
+            type: 'divider' as const,
+          },
+        ]
+      : []),
+    {
+      key: 'logout',
+      icon: <LogoutOutlined />,
+      label: '退出登录',
+    },
+  ];
+
+  return (
+    <HeaderDropdown
+      menu={{
+        selectedKeys: [],
+        onClick: onMenuClick,
+        items: menuItems,
+      }}
+    >
+      {children}
+    </HeaderDropdown>
+  );
+};

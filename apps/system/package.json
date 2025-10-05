@@ -1,0 +1,26 @@
+{
+  "private": true,
+  "author": "",
+  "name": "system",
+  "description": "系统管理子应用",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "max build",
+    "dev": "cross-env PORT=8001 max dev",
+    "format": "prettier --cache --write .",
+    "postinstall": "max setup",
+    "setup": "max setup",
+    "start": "npm run dev"
+  },
+  "dependencies": {
+    "@ant-design/icons": "^6.0.1",
+    "@ant-design/pro-components": "^2.8.10",
+    "@umijs/max": "^4.4.12",
+    "@witok/core": "workspace:*",
+    "@witok/server": "workspace:*"
+  },
+  "devDependencies": {
+    "cross-env": "^10.0.0",
+    "lint-staged": "^13.2.0"
+  }
+}

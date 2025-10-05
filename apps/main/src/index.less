@@ -1,0 +1,61 @@
+// @import '/src/assets/styles/root.css';
+@import '/src/assets/styles/index.less';
+
+/* 开启 antd 配置（ConfigProvider + cssVar）后，保留图2的菜单选中样式 */
+.ant-pro-sider .ant-menu-light.ant-menu-root.ant-menu-inline {
+  /* 选中项背景与文字颜色，沿用自定义变量 */
+  .ant-menu-item-selected {
+    background: var(--main-bg-menu);
+    color: var(--main-bg);
+    border-radius: 0; /* 去掉圆角，避免胶囊样式 */
+  }
+
+  /* 选中项的图标颜色（展开态） */
+  .ant-menu-item-selected .anticon,
+  .ant-menu-item-selected .ant-menu-item-icon,
+  .ant-menu-submenu-selected > .ant-menu-submenu-title .anticon {
+    color: var(--main-bg);
+  }
+
+  /* 左侧选中高亮条（模拟旧样式） */
+  .ant-menu-item-selected::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 8px;
+    inset-block-end: 8px;
+    border-inline-start: 3px solid var(--main-bg);
+    transform: none;
+    opacity: 1;
+  }
+
+  /* 悬浮态颜色（可选） */
+  .ant-menu-item:hover {
+    color: var(--main-bg);
+    background: var(--main-bg-menu);
+  }
+}
+
+/* 折叠（inline-collapsed）状态下，选中项图标与文字颜色同步 */
+.ant-pro-sider .ant-menu-light.ant-menu-root.ant-menu-inline-collapsed {
+  .ant-menu-item-selected,
+  .ant-menu-item:hover {
+    color: var(--main-bg);
+    background: var(--main-bg-menu);
+  }
+
+  .ant-menu-item-selected .anticon,
+  .ant-menu-item:hover .anticon,
+  .ant-menu-submenu-selected > .ant-menu-submenu-title .anticon {
+    color: var(--main-bg);
+  }
+
+  /* 父级菜单处于选中（路由匹配）时，折叠态下图标也同步变色 */
+  .ant-menu-submenu-selected,
+  .ant-menu-submenu-selected > .ant-menu-submenu-title {
+    color: var(--main-bg);
+  }
+  .ant-menu-submenu-selected > .ant-menu-submenu-title .anticon {
+    color: var(--main-bg);
+  }
+}

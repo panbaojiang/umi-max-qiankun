@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+  - packages/config/*
+
+ignoredBuiltDependencies:
+  - core-js-pure
+  - esbuild
+
+onlyBuiltDependencies:
+  - core-js
